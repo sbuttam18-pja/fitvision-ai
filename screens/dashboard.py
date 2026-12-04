@@ -1,6 +1,7 @@
 import streamlit as st
 from services.state.session_defaults import initial_session_defaults
 from services.config.workout_config import EXERCISE_OPTIONS
+from streamlit_webrtc import webrtc_streamer
 
 def home_dashboard():
     initial_session_defaults()
@@ -91,3 +92,154 @@ def home_dashboard():
                 st.metric("Front Knee Angle", f"{st.session_state.front_knee_angle}")
                 st.metric("Torso Angle", f"{st.session_state.torso_angle}")
                 st.metric("Balance Status", st.session_state.balance_status)
+        
+    st.title("AI Real-Time Gym Coach")
+    st.markdown("#### Train smarter with AI-powered pose detection, real-time rep counting, and instant form correction")
+
+    
+    if not workout_started:
+        st.html("""
+        <style>
+        .workout-intro {
+            padding: 28px 10px;
+            color: white;
+            font-family: sans-serif;
+        }
+
+        .workout-tag {
+            color: #ff5252;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 3px;
+            margin-bottom: 12px;
+        }
+
+        .workout-intro h2 {
+            font-size: 30px;
+            font-weight: 800;
+            margin-bottom: 12px;
+        }
+
+        .workout-intro p {
+            color: #a5a5b5;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .workout-options {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .workout-card {
+            background: #17171f;
+            border: 1px solid #30303b;
+            border-radius: 14px;
+            padding: 22px 17px;
+            transition: 0.3s ease;
+        }
+
+        .workout-card:hover {
+            border-color: #ff4545;
+            transform: translateY(-4px);
+        }
+
+        .workout-card span {
+            font-size: 27px;
+        }
+
+        .workout-card h3 {
+            font-size: 16px;
+            margin-top: 14px;
+        }
+
+        .workout-card p {
+            font-size: 12px;
+        }
+
+        .workout-hint {
+            margin-top: 22px;
+            padding: 14px;
+            background: #211719;
+            border-left: 3px solid #ff4545;
+            border-radius: 7px;
+            color: #ff8585;
+            font-size: 12px;
+        }
+
+        @media (max-width: 650px) {
+            .workout-options {
+                grid-template-columns: 1fr;
+            }
+        }
+        </style>
+
+        <div class="workout-intro">
+
+            <div class="workout-tag">AI FITNESS COACH</div>
+
+            <h2>👈 Choose Your Workout Plan</h2>
+
+            <p>
+                Select your exercise and let your AI coach guide you
+                with real-time pose detection, rep counting and
+                intelligent form correction.
+            </p>
+
+            <div class="workout-options">
+
+                <div class="workout-card">
+                    <span>🏋️</span>
+                    <h3>Strength Training</h3>
+                    <p>Build strength with guided exercises.</p>
+                </div>
+
+                <div class="workout-card">
+                    <span>🔥</span>
+                    <h3>Fat Burning</h3>
+                    <p>Improve endurance and stay active.</p>
+                </div>
+
+                <div class="workout-card">
+                    <span>💪</span>
+                    <h3>Muscle Building</h3>
+                    <p>Focus on controlled muscle movements.</p>
+                </div>
+
+                </div>
+
+                <div class="workout-hint">
+                ✦ Select an exercise to start your AI-powered workout.
+            </div>
+
+            </div>
+            """)
+
+        
+    if workout_started:
+
+        from services.webrtc.video_processor import (
+            video_frame_callback
+        )
+
+        st.divider()
+
+        st.subheader("📹 Live AI Workout Camera")
+
+        webrtc_ctx = webrtc_streamer(
+            key="fitvision-camera",
+
+            video_frame_callback=video_frame_callback,
+
+            media_stream_constraints={
+                "video": True,
+                "audio": False
+            },
+
+            async_processing=True
+        )
+
+        st.markdown("#### Workout History")
+        
