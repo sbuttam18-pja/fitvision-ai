@@ -1,8 +1,7 @@
 import streamlit as st
 from services.state.session_defaults import initial_session_defaults
 from services.config.workout_config import EXERCISE_OPTIONS
-from streamlit_webrtc import webrtc_streamer
-
+from services.camera.video_processor import video_frame_callback
 def home_dashboard():
     initial_session_defaults()
 
@@ -219,27 +218,10 @@ def home_dashboard():
 
         
     if workout_started:
-
-        from services.webrtc.video_processor import (
-            video_frame_callback
-        )
-
         st.divider()
 
         st.subheader("📹 Live AI Workout Camera")
-
-        webrtc_ctx = webrtc_streamer(
-            key="fitvision-camera",
-
-            video_frame_callback=video_frame_callback,
-
-            media_stream_constraints={
-                "video": True,
-                "audio": False
-            },
-
-            async_processing=True
-        )
+        video_frame_callback()
 
         st.markdown("#### Workout History")
         
