@@ -2,6 +2,7 @@ import streamlit as st
 from services.state.session_defaults import initial_session_defaults
 from services.config.workout_config import EXERCISE_OPTIONS
 from services.camera.video_processor import video_frame_callback
+from services.ui.style_loader import inject_webrtc_styles
 def home_dashboard():
     initial_session_defaults()
 
@@ -223,5 +224,7 @@ def home_dashboard():
         st.subheader("📹 Live AI Workout Camera")
         video_frame_callback()
 
-        st.markdown("#### Workout History")
+        inject_webrtc_styles()
+
+    st.markdown("#### Workout History")
         
