@@ -1,5 +1,8 @@
 from streamlit_webrtc import webrtc_streamer, WebRtcMode
+from services.tracking.metrics import sync_metrics_update
 from services.vision.exercise_video_processor import VideoProcessorClass
+import streamlit as st
+import time
 
 def video_frame_callback():
     context = webrtc_streamer(
@@ -16,4 +19,8 @@ def video_frame_callback():
         async_processing=True
     )
 
-    
+    sync_metrics_update(context)
+
+    if context.state.playing:
+        time.sleep(0.25)
+        st.rerun()
