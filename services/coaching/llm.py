@@ -25,7 +25,6 @@ class LLMCoach:
         )
 
         text = response.choises[0].message.content.strip()
-
         self.history.append({"role":"assistant", "content": text})
 
         return text
