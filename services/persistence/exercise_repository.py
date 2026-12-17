@@ -31,8 +31,8 @@ def init_db() -> None:
                 sets INTEGER NOT NULL DEFAULT 0,
                 time INTEGER NOT NULL DEFAULT 0,
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-                )
-            """)
+            )
+        """)
 
 def get_user(username):
     conn = _get_connection()
