@@ -5,16 +5,6 @@ from screens.dashboard import home_dashboard
 from services.auth.login_wall import show_login, logout
 from services.persistence.exercise_repository import init_db
 
-# import sqlite3
-
-# conn = sqlite3.connect("gym_trainer.db")
-# cursor = conn.cursor()
-
-# cursor.execute("DROP TABLE IF EXISTS users")
-
-# conn.commit()
-# conn.close()
-
 def main():
     if 'is_logged_in' not in st.session_state:
         st.session_state['is_logged_in'] = None
