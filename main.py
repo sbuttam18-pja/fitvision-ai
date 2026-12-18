@@ -18,9 +18,9 @@ def main():
 
     initial_session_defaults()
     init_db()
-    if st.session_state.is_logged_in == None:
+    if not st.session_state.get("is_logged_in", False):
         show_login()
-    else: 
+    else:
         st.sidebar.button("Sign out", on_click=logout)
         home_dashboard()
 
