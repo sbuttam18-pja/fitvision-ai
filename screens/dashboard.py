@@ -14,6 +14,8 @@ from services.coaching.voice_pipeline import VoicePipeline, autoplay_audio
 from services.ui.style_loader import load_css, inject_local_font, inject_webrtc_styles
 from services.persistence.exercise_repository import init_db
 
+
+
 def home_dashboard():
     st.set_page_config(
         page_icon="🏋️‍♀️",
@@ -277,14 +279,11 @@ def home_dashboard():
             </div>
             """)
 
-        
     if workout_started:
         st.divider()
 
         st.subheader("📹 Live AI Workout Camera")
         video_frame_callback()
-
-        inject_webrtc_styles()
 
     st.divider()
 
@@ -301,21 +300,25 @@ def home_dashboard():
                 "Reps": row['reps'],
                 "Sets": row['sets'],
                 "Time (sec)": row['time'],
-                "Date" : row['created_at']
+                "Date": row['created_at']
             }
             for row in history_rows
         ]
-        
+
         df = pd.DataFrame(arr)
 
         if not df.empty:
-            df["Date"] = pd.to_datetime(df["Date"]).dt.date
-            agg_df = df.groupby(["exercise", "Date"]).agg({
-                "Reps": 'sum',
-                "Sets": "sum", 
+            agg_df = df.groupby(["Exercise", "Date"]).agg({
+                "Reps": "sum",
+                "Sets": "sum",
                 "Time (sec)": "sum"
             }).reset_index()
+
+            agg_df["Time (sec)"] = agg_df["Time (sec)"].apply(
+                lambda x: f"{int(x // 60):02d}:{int(x % 60):02d}"
+            )
+
             agg_df.index += 1
             st.table(agg_df, border="horizontal")
         else:
-            st.info("No workout history found")
+            st.info("No workout history found.")

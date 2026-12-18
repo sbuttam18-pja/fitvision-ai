@@ -1,6 +1,7 @@
 import base64
 from pathlib import Path
 import streamlit as st
+from services.persistence.exercise_repository import get_or_create_user
 
 BASE_DIR = Path(__file__).parent
 BG_PATH = BASE_DIR / "gym_background.jpg"
@@ -353,28 +354,6 @@ def header(title: str, subtitle: str):
         unsafe_allow_html=True,
     )
 
-
-def login_or_create_account(raw_username: str) -> tuple[dict, bool]:
-    """Return (user, created). Logs in if username exists; otherwise registers a unique one."""
-    clean_name = " ".join(raw_username.strip().split())
-    key = clean_name.lower()
-    users: dict[str, dict] = st.session_state.users
-
-    if key in users:
-        return users[key], False
-
-    new_user = {"id": key, "username": clean_name}
-    users[key] = new_user
-    return new_user, True
-
-
-def set_authenticated_user(user: dict) -> None:
-    st.session_state["user"] = user
-    st.session_state["user_id"] = user["id"]
-    st.session_state["logged_in_username"] = user["username"]
-    st.session_state["is_logged_in"] = True
-
-
 # ---------- views ----------
 def login_view():
     header("Welcome Athlete!", "Enter your username to continue your fitness journey")
@@ -391,20 +370,26 @@ def login_view():
     )
 
     if st.button("Start Session", type="primary", use_container_width=True):
-        if not username.strip():
-            st.warning("Please enter a username.")
-            return
+        if not username:
+            st.error("Name cannot be empty.")
+            return False
 
-        user, created = login_or_create_account(username)
-        set_authenticated_user(user)
-        st.session_state["just_created_account"] = created
+        user = get_or_create_user(username)
+        
+        st.session_state["user_id"] = user["id"]
+        st.session_state["username"] = user["username"]
+
         st.rerun()
+
+    return False
 
 
 _VIEWS = {"login": login_view}
 
 
 def show_login() -> None:
+    if st.session_state.get("user_id") is not None:
+        st.session_state["is_logged_in"] = True
     st.session_state.setdefault("view", "login")
     st.session_state.setdefault(
         "users",
@@ -417,7 +402,6 @@ def show_login() -> None:
 
     st.markdown(CSS, unsafe_allow_html=True)
     _VIEWS.get(st.session_state.view, login_view)()
-
 
 def logout() -> None:
     st.session_state.user = None

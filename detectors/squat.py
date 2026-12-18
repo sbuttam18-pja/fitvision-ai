@@ -8,7 +8,7 @@ class SquatDetector(BaseExercise):
 
     LEFT_HIP = 23
     LEFT_KNEE = 25
-    LEFT_ANKLE = 28
+    LEFT_ANKLE = 27
     RIGHT_HIP = 24
     RIGHT_KNEE = 26
     RIGHT_ANKLE = 28
