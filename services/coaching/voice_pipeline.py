@@ -7,7 +7,7 @@ class VoicePipeline:
         self.tts = tts
         self.last_spoken_at = 0
 
-    def _find_form_issue(self, event, exercise, metrics):
+    def _find_form_issue(self, exercise, metrics):
         if "issue" in metrics:
             return metrics["issue"]
 
