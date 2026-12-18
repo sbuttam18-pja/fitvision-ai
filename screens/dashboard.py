@@ -28,6 +28,7 @@ def home_dashboard():
     inject_local_font(os.path.join(os.getcwd(), "static", "AdobeClean.otf"), "AdobeClean")
 
     init_db()
+    initial_session_defaults()
 
     if "voice_pipeline" not in st.session_state:
         try:
@@ -41,6 +42,7 @@ def home_dashboard():
             tts = TextToSpeech()
             st.session_state.voice_pipeline = VoicePipeline(llm_coach, tts)
         except Exception as e:
+            st.error(f"Voice pipeline init failed: {e}")
             st.session_state.voice_pipeline = None
 
     workout_started = st.session_state.get("workout_started", False)
@@ -306,6 +308,13 @@ def home_dashboard():
         ]
 
         df = pd.DataFrame(arr)
+
+        if not df.empty:
+            df["Date"] = (
+                pd.to_datetime(df["Date"], utc=True)
+                .dt.tz_convert("Asia/Kolkata")
+                .dt.strftime("%Y-%m-%d %H:%M:%S")
+            )
 
         if not df.empty:
             agg_df = df.groupby(["Exercise", "Date"]).agg({

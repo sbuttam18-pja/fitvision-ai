@@ -1,6 +1,7 @@
 import time
 import streamlit as st
 
+
 class VoicePipeline:
     def __init__(self, llm, tts):
         self.llm = llm
@@ -34,7 +35,7 @@ class VoicePipeline:
             if hip_status == "PIKED UP":
                 return "The user's hips are too high — lower them to form a straight line."
 
-        elif exercise == "Biceps Curls (Dumbbell)":
+        elif exercise == "Biceps Curls (Dumbell)":
             swing = metrics.get("swing_status", "")
             shoulder = metrics.get("shoulder_status", "")
             
@@ -61,7 +62,7 @@ class VoicePipeline:
                 return "The user is losing balance during the lunge — feet should be hip-width apart."
 
         return None
-    
+
     def process_event(self, event, exercise, metrics):
         issue = self._find_form_issue(exercise, metrics)
 
@@ -82,11 +83,12 @@ class VoicePipeline:
         self.last_spoken_at = now
 
         return voice, text
+    
 
 def autoplay_audio(audio_bytes):
     if not audio_bytes:
         return
-
+    
     st.markdown("<style>[data-testid='stAudio'] {display: none;}</style>", unsafe_allow_html=True)
-
+    
     st.audio(audio_bytes, format="audio/mp3", autoplay=True)

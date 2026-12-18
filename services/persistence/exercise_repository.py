@@ -33,7 +33,6 @@ def init_db() -> None:
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             )
         """)
-
 def get_user(username):
     conn = _get_connection()
     return conn.execute("""
